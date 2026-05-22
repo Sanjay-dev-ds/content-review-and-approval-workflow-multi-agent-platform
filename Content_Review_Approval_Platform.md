@@ -1,6 +1,6 @@
-# AI Content Review & Approval Operations Center
+# Content Review & Approval Operations Center
 
-## Enterprise Multi-Agent AI Platform for Intelligent Content Review and Approval
+## Enterprise Multi-Agent Platform for Intelligent Content Review and Approval
 
 ---
 
@@ -8,7 +8,7 @@
 
 ## 1.1 Overview
 
-AI Content Review & Approval Operations Center is a real-time multi-agent orchestration platform designed to automate and optimize content creation, review, compliance checking, and publishing using Large Language Models (LLMs), external APIs, graph-based workflows, and intelligent agent collaboration.
+Content Review & Approval Operations Center is a real-time multi-agent orchestration platform designed to automate and optimize content creation, review, compliance checking, and publishing using Large Language Models (LLMs), graph-based workflows, and intelligent agent collaboration.
 
 The platform leverages:
 
@@ -17,7 +17,6 @@ The platform leverages:
 - FastAPI for backend services
 - WebSockets for real-time streaming
 - Layered Architecture for scalability
-- Repository Pattern for data access
 - Singleton Clients for external connectors
 - Multi-agent collaboration for task execution
 
@@ -465,11 +464,8 @@ backend/
 │   │   │
 │   │   ├── v1/
 │   │   │   ├── routes/
-│   │   │   │   ├── content_routes.py
-│   │   │   │   ├── websocket_routes.py
-│   │   │   │   ├── review_routes.py
+│   │   │   │   ├── content_generation_routes.py
 │   │   │   │   └── health_routes.py
-│   │   │   │
 │   │   │   ├── request_models/
 │   │   │   ├── response_models/
 │   │   │   └── dependencies/
@@ -499,46 +495,7 @@ backend/
 │   │   └── tool_execution/
 │   │
 │   ├── data/
-│   │   │
-│   │   ├── repositories/
-│   │   │   ├── base/
-│   │   │   ├── content_repository/
-│   │   │   ├── review_repository/
-│   │   │   ├── audit_log_repository/
-│   │   │   └── user_repository/
-│   │   │
-│   │   ├── database/
-│   │   │   ├── models/
-│   │   │   ├── session/
-│   │   │   ├── migrations/
-│   │   │   └── connection/
-│   │   │
 │   │   ├── connectors/
-│   │   │   ├── llm/
-│   │   │   │   ├── llm_client_manager/
-│   │   │   │   ├── openai_connector/
-│   │   │   │   ├── anthropic_connector/
-│   │   │   │   └── provider_factory/
-│   │   │   │
-│   │   │   ├── cms/
-│   │   │   │   ├── wordpress_connector/
-│   │   │   │   ├── contentful_connector/
-│   │   │   │   └── sanity_connector/
-│   │   │   │
-│   │   │   ├── social/
-│   │   │   │   ├── linkedin_connector/
-│   │   │   │   └── twitter_connector/
-│   │   │   │
-│   │   │   ├── email/
-│   │   │   │   ├── mailchimp_connector/
-│   │   │   │   └── klaviyo_connector/
-│   │   │   │
-│   │   │   ├── compliance/
-│   │   │   │   └── policy_connector/
-│   │   │   │
-│   │   │   ├── notification/
-│   │   │   │   ├── slack_connector/
-│   │   │   │   └── teams_connector/
 │   │   │   │
 │   │   │   └── search/
 │   │   │       ├── web_search_connector/
@@ -547,14 +504,18 @@ backend/
 │   │   └── cache/
 │   │
 │   ├── core/
-│   │   │
+│   │   │── llm/
+│   │   │   │   ├── llm_client_manager/
+│   │   │   │   ├── openai_connector/
+│   │   │   │   ├── anthropic_connector/
+│   │   │   │   └── provider_factory/
 │   │   ├── config/
 │   │   ├── logging/
 │   │   ├── security/
 │   │   ├── exceptions/
 │   │   └── constants/
 │   │
-│   ├── schemas/
+│   ├── datamodels
 │   │   │
 │   │   ├── state/
 │   │   ├── domain/
@@ -583,28 +544,11 @@ backend/
 │   └── main/
 │       └── application_entry/
 │
-├── tests/
-│   │
-│   ├── api_tests/
-│   ├── service_tests/
-│   ├── agent_tests/
-│   │   ├── writer_tests/
-│   │   ├── reviewer_tests/
-│   │   └── publisher_tests/
-│   ├── repository_tests/
-│   ├── integration_tests/
-│   └── websocket_tests/
 │
 ├── deployment/
 │   │
 │   ├── docker/
-│   ├── kubernetes/
 │
-├── docs/
-│
-├── scripts/
-│
-└── README.md
 ```
 
 ---
@@ -622,8 +566,6 @@ The API layer should:
 
 The API layer must NOT:
 
-- Access databases directly
-- Call repositories directly
 - Contain business logic
 
 ---
@@ -644,29 +586,16 @@ This is the core business layer.
 
 ---
 
-# 16. Data Layer Responsibilities
-
-The data layer contains:
-
-- Repositories
-- ORM models
-- Database access
-- External API clients
-- Connector implementations
-
-The data layer should not contain orchestration logic.
-
 ---
 
-# 17. Shared State Design
+# 16. Shared State Design
 
 All agents read and write to a centralized shared state object.
 
 ```python
 shared_state = {
     "task_id": "...",
-    "content_type": "blog | email | social | legal",
-    "channel": "external | internal | regulated",
+    "content_type": "blog",
     "draft_id": "...",
     "current_draft": "...",
     "review_iterations": 0,
@@ -683,7 +612,7 @@ shared_state = {
 
 ---
 
-# 18. Observability Design
+# 17. Observability Design
 
 The system tracks:
 
@@ -693,12 +622,11 @@ The system tracks:
 - Criterion pass and fail events
 - Human gate status and response time
 - Tool invocations and API latency
-- Token usage per agent
 - Failure and escalation events
 
 ---
 
-# 19. Tool Monitoring Design
+# 18. Tool Monitoring Design (Should capture in real-time syncing with graph stete)
 
 The frontend visualizes:
 
@@ -711,7 +639,7 @@ The frontend visualizes:
 
 ---
 
-# 20. Frontend Visualization
+# 19. Frontend Visualization
 
 The frontend dashboard displays:
 
@@ -721,11 +649,11 @@ The frontend dashboard displays:
 - Human gate pending and decision status
 - Tool execution events and durations
 - Streaming draft output
-- Final published content confirmation and channel links
+- Final published content confirmation
 
 ---
 
-# 21. Acceptance Criteria Rubric Design
+# 20. Acceptance Criteria Rubric Design
 
 The LLM Reviewer evaluates content against a configurable rubric.
 
@@ -741,22 +669,9 @@ Default criteria:
 
 ---
 
-# 22. Future Enhancements
+# 22. Conclusion
 
-- Autonomous content briefs from campaign objectives
-- Personalized tone adaptation per audience segment
-- Multi-language content generation and review
-- A/B variant generation before publish
-- Voice-based content request submission
-- Collaborative human co-editing during review
-- Real-time brand safety monitoring post-publish
-- Feedback loop from publish performance back to writer agent
-
----
-
-# 23. Conclusion
-
-AI Content Review & Approval Operations Center demonstrates enterprise-grade AI orchestration using:
+Content Review & Approval Operations Center demonstrates enterprise-grade AI orchestration using:
 
 - Multi-agent collaboration across writing, research, compliance, and publishing
 - LangGraph workflows with dynamic reviewer rejection loops
@@ -764,7 +679,3 @@ AI Content Review & Approval Operations Center demonstrates enterprise-grade AI 
 - Human-in-the-loop gate for final approval before publishing
 - Layered architecture with clean separation of concerns
 - Real-time streaming via WebSockets
-- External integrations with CMS, social, email, compliance, and notification services
-- Production-ready backend design with full observability and audit trail
-
-The platform is designed as a scalable, extensible, and auditable AI orchestration system suitable for enterprise content operations, hackathons, and future production expansion.
